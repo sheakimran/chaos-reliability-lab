@@ -1,0 +1,19 @@
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 1
+        memory: 1Gi
+grafana:
+  enabled: true
+  adminPassword: admin
+  service:
+    type: ClusterIP
+alertmanager:
+  enabled: true

@@ -1,0 +1,14 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: checkout-pod-kill
+  namespace: chaos-lab
+spec:
+  action: pod-kill
+  mode: one
+  gracePeriod: 0
+  selector:
+    namespaces:
+      - chaos-lab
+    labelSelectors:
+      app.kubernetes.io/name: checkout

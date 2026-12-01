@@ -1,0 +1,18 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: checkout-cpu-stress
+  namespace: chaos-lab
+spec:
+  action: stress
+  mode: one
+  duration: 2m
+  selector:
+    namespaces:
+      - chaos-lab
+    labelSelectors:
+      app.kubernetes.io/name: checkout
+  stressors:
+    cpu:
+      workers: 1
+      load: 80

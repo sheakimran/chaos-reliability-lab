@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: chaos-lab-slo
+  namespace: chaos-lab
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: chaos-lab-checkout
+      interval: 30s
+      rules:
+        - record: slo:checkout_error_ratio:5m
+          expr: |
+            sum(rate(checkout_requests_total{result="error"}[5m]))
+            /
+            clamp_min(sum(rate(checkout_requests_total[5m])), 0.001)
+
+        - record: slo:checkout_p95:5m
+          expr: histogram_quantile(0.95, sum(rate(checkout_duration_seconds_bucket[5m])) by (le))
+
+        - alert: CheckoutHighErrorRate
+          expr: slo:checkout_error_ratio:5m > 0.05
+          for: 2m
+          labels:
+            severity: warning
+            team: sre
+          annotations:
+            summary: "Checkout error ratio is above 5%"
+            description: "Error ratio is {{ $value | humanizePercentage }} over 5 minutes. This is expected during a chaos experiment; confirm the experiment and the budget impact."
+
+        - alert: CheckoutP95High
+          expr: slo:checkout_p95:5m > 0.5
+          for: 2m
+          labels:
+            severity: warning
+            team: sre
+          annotations:
+            summary: "Checkout p95 is above 500ms"
+            description: "p95 is {{ $value | humanizeDuration }} over 5 minutes."
+
+        - alert: CheckoutPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="chaos-lab", container="checkout"}[10m]) > 0
+          for: 1m
+          labels:
+            severity: info
+            team: sre
+          annotations:
+            summary: "Checkout containers restarted"
+            description: "A checkout container restarted in the last 10 minutes; correlate with PodChaos."

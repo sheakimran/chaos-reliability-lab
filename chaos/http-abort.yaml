@@ -1,0 +1,17 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: HTTPChaos
+metadata:
+  name: payments-http-abort
+  namespace: chaos-lab
+spec:
+  action: abort
+  mode: all
+  duration: 2m
+  selector:
+    namespaces:
+      - chaos-lab
+    labelSelectors:
+      app.kubernetes.io/name: payments
+  target: Request
+  port: 8000
+  path: /charge

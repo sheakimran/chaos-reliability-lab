@@ -1,0 +1,19 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Schedule
+metadata:
+  name: checkout-pod-kill-every-3m
+  namespace: chaos-lab
+spec:
+  schedule: "@every 3m"
+  historyLimit: 2
+  concurrencyPolicy: Forbid
+  type: PodChaos
+  podChaos:
+    action: pod-kill
+    mode: one
+    gracePeriod: 0
+    selector:
+      namespaces:
+        - chaos-lab
+      labelSelectors:
+        app.kubernetes.io/name: checkout

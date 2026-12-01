@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: DNSChaos
+metadata:
+  name: checkout-dns-error
+  namespace: chaos-lab
+spec:
+  action: error
+  mode: all
+  duration: 2m
+  selector:
+    namespaces:
+      - chaos-lab
+    labelSelectors:
+      app.kubernetes.io/name: checkout
+  patterns:
+    - payments

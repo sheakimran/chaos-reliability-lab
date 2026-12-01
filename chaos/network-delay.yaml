@@ -1,0 +1,26 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: checkout-to-payments-delay
+  namespace: chaos-lab
+spec:
+  action: delay
+  mode: all
+  duration: 2m
+  selector:
+    namespaces:
+      - chaos-lab
+    labelSelectors:
+      app.kubernetes.io/name: checkout
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - chaos-lab
+      labelSelectors:
+        app.kubernetes.io/name: payments
+  delay:
+    latency: 500ms
+    correlation: "100"
+    jitter: 0ms
